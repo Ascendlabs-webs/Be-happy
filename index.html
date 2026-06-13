@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday! 🎂</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Page Loader (stays until Three.js + scene are ready) -->
+  <div id="loader" class="loader">
+    <div class="loader-content">
+      <div class="loader-paw">🐾</div>
+      <p class="loader-text" id="loader-text">Preparing the party...</p>
+    </div>
+  </div>
+
+  <!-- Custom Cursor Glow -->
+  <div id="cursor-glow" class="cursor-glow"></div>
+
+  <!-- Confetti Canvas (2D overlay) -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Music Toggle -->
+  <button id="music-toggle" class="music-toggle" aria-label="Toggle Music">
+    <span class="music-icon">🎵</span>
+    <span class="music-off-icon" style="display:none;">🔇</span>
+  </button>
+
+  <!-- Controls Hint -->
+  <div id="controls-hint" class="controls-hint">
+    <span class="hint-icon">⌨️</span>
+    <span class="hint-text">Tap to walk · WASD on desktop</span>
+  </div>
+
+  <!-- Mobile D-Pad -->
+  <div id="dpad" class="dpad">
+    <button id="dpad-up" class="dpad-btn dpad-up" aria-label="Move up">▲</button>
+    <button id="dpad-down" class="dpad-btn dpad-down" aria-label="Move down">▼</button>
+    <button id="dpad-left" class="dpad-btn dpad-left" aria-label="Move left">◀</button>
+    <button id="dpad-right" class="dpad-btn dpad-right" aria-label="Move right">▶</button>
+  </div>
+
+  <!-- Goal Indicator -->
+  <div id="goal-indicator" class="goal-indicator">
+    <span>🎯 Find the birthday cake!</span>
+  </div>
+
+  <!-- Victory Panel (shows after reaching cake) -->
+  <div id="victory-panel" class="victory-panel">
+    <div class="victory-content">
+      <h1 class="victory-title">
+        <span class="typing-text" id="typing-text"></span>
+        <span class="typing-cursor">|</span>
+      </h1>
+      <p class="victory-subtitle">You found the cake! 🎂</p>
+    </div>
+  </div>
+
+  <!-- Birthday Card (shown after victory) -->
+  <div id="surprise-card" class="surprise-card">
+    <div class="card-inner">
+      <div class="card-content">
+        <h2 class="card-title">🎂 Happy Birthday! 🎂</h2>
+        <div class="card-message">
+          <p>Wishing you a day filled with happiness</p>
+          <p>and a year filled with joy.</p>
+          <br />
+          <p>May all your dreams come true</p>
+          <p>and may this new year of your life</p>
+          <p>bring you endless love and laughter.</p>
+          <br />
+          <p class="card-signature">With love & warm wishes 💕</p>
+        </div>
+        <div class="card-decorations">
+          <span>🌸</span><span>✨</span><span>🎀</span><span>💖</span><span>🌟</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>Made with 💖 for someone special</p>
+  </footer>
+
+  <!-- Audio -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="assets/music.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Load Three.js (UMD build — works with file:// protocol) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Main Game Script -->
+  <script src="js/script.js"></script>
+</body>
+</html>
