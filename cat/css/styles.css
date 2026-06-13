@@ -1,0 +1,570 @@
+/* ============================================
+   Birthday Game — Styles
+   ============================================ */
+
+/* --- CSS Variables / Color Palette --- */
+:root {
+  --pink: #FFB6C1;
+  --pink-deep: #FF69B4;
+  --lavender: #DDA0DD;
+  --lavender-deep: #B19CD9;
+  --sky-blue: #87CEEB;
+  --cream: #FFF5EE;
+  --cream-dark: #F5E6CC;
+  --text-dark: #5a4a6a;
+  --text-light: #8a7a9a;
+  --glass-bg: rgba(255, 255, 255, 0.12);
+  --glass-border: rgba(255, 255, 255, 0.25);
+}
+
+/* --- Reset & Base --- */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  color: var(--text-dark);
+  overflow: hidden;
+  cursor: none;
+  width: 100vw;
+  height: 100vh;
+  background: #fce4ec;
+}
+
+/* Three.js canvas takes full screen behind everything */
+body > canvas {
+  display: block;
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  z-index: 0;
+}
+
+/* ============================================
+   Page Loader
+   ============================================ */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #fce4ec, #f3e5f5, #e8eaf6);
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+.loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader-content {
+  text-align: center;
+}
+
+.loader-paw {
+  font-size: 3.5rem;
+  animation: loaderBounce 1s ease-in-out infinite;
+}
+
+@keyframes loaderBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25%      { transform: translateY(-15px) rotate(-10deg); }
+  50%      { transform: translateY(0) rotate(0deg); }
+  75%      { transform: translateY(-8px) rotate(10deg); }
+}
+
+.loader-content p {
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text-light);
+  margin-top: 1rem;
+  animation: fadeInOut 1.5s ease-in-out infinite;
+}
+
+@keyframes fadeInOut {
+  0%, 100% { opacity: 0.4; }
+  50%      { opacity: 1; }
+}
+
+/* ============================================
+   Custom Cursor Glow
+   ============================================ */
+.cursor-glow {
+  position: fixed;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 182, 193, 0.6) 0%, rgba(221, 160, 221, 0.3) 50%, transparent 70%);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s, opacity 0.3s;
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+.cursor-glow.active {
+  opacity: 1;
+}
+
+/* ============================================
+   Confetti Canvas
+   ============================================ */
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+}
+
+/* ============================================
+   Music Toggle
+   ============================================ */
+.music-toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9990;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 2px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 1.3rem;
+  cursor: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: 0 4px 15px rgba(255, 182, 193, 0.2);
+}
+
+.music-toggle:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 25px rgba(255, 182, 193, 0.4);
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.music-toggle:active {
+  transform: scale(0.95);
+}
+
+/* ============================================
+   Controls Hint
+   ============================================ */
+.controls-hint {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 40px;
+  border: 1.5px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 0.9rem;
+  color: var(--text-light);
+  font-weight: 400;
+  box-shadow: 0 4px 20px rgba(255, 182, 193, 0.15);
+  opacity: 1;
+  transition: opacity 1s ease;
+  pointer-events: none;
+}
+
+.controls-hint.hidden {
+  opacity: 0;
+}
+
+.hint-icon {
+  font-size: 1.1rem;
+}
+
+/* ============================================
+   Mobile D-Pad
+   ============================================ */
+.dpad {
+  position: fixed;
+  bottom: max(30px, env(safe-area-inset-bottom, 30px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9990;
+  display: none;
+  gap: 4px;
+  grid-template-areas:
+    ". up ."
+    "left . right"
+    ". down .";
+  grid-template-columns: repeat(3, 56px);
+  grid-template-rows: repeat(3, 56px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dpad-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  border: 1.5px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--text-dark);
+  font-size: 1.2rem;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.1s;
+}
+
+.dpad-btn:active {
+  background: rgba(255, 182, 193, 0.35);
+}
+
+.dpad-up    { grid-area: up; }
+.dpad-down  { grid-area: down; }
+.dpad-left  { grid-area: left; }
+.dpad-right { grid-area: right; }
+
+@media (pointer: coarse) {
+  .dpad { display: grid; }
+  .cursor-glow { display: none !important; }
+  body { cursor: auto; }
+  .controls-hint {
+    bottom: max(120px, env(safe-area-inset-bottom, 120px));
+    font-size: 0.8rem;
+    padding: 8px 16px;
+  }
+}
+
+/* ============================================
+   Goal Indicator
+   ============================================ */
+.goal-indicator {
+  display: none;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9990;
+  padding: 8px 20px;
+  border-radius: 40px;
+  border: 1.5px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 0.95rem;
+  color: var(--text-dark);
+  font-weight: 500;
+  font-family: 'Quicksand', sans-serif;
+  box-shadow: 0 4px 20px rgba(255, 182, 193, 0.15);
+  opacity: 1;
+  transition: opacity 1s ease;
+  pointer-events: none;
+}
+
+.goal-indicator.hidden {
+  opacity: 0;
+}
+
+/* ============================================
+   Victory Panel
+   ============================================ */
+.victory-panel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  z-index: 9995;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.victory-panel.visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  pointer-events: auto;
+}
+
+.victory-title {
+  font-family: 'Quicksand', sans-serif;
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--pink-deep), var(--lavender-deep), var(--sky-blue));
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradientText 4s ease infinite;
+  line-height: 1.3;
+  min-height: 1.3em;
+  filter: drop-shadow(0 4px 20px rgba(255, 182, 193, 0.3));
+}
+
+@keyframes gradientText {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.typing-cursor {
+  display: inline-block;
+  font-weight: 300;
+  -webkit-text-fill-color: var(--pink-deep);
+  animation: blinkCursor 0.8s step-end infinite;
+}
+
+@keyframes blinkCursor {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+
+.victory-subtitle {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(1rem, 2.5vw, 1.3rem);
+  font-weight: 300;
+  color: var(--text-light);
+  margin-top: 1rem;
+  opacity: 0;
+  animation: fadeInUp 1s ease forwards;
+  animation-delay: 2s;
+}
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(-5px);
+  }
+}
+
+/* ============================================
+   Birthday Card (Glassmorphism)
+   ============================================ */
+.surprise-card {
+  position: fixed;
+  bottom: -100%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9995;
+  max-width: 500px;
+  width: 90%;
+  transition: bottom 0.8s cubic-bezier(0.34, 1.56, 0.64, 1),
+              opacity 0.8s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.surprise-card.visible {
+  bottom: 30px;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.card-inner {
+  border-radius: 24px;
+  border: 1.5px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 2.5rem 2rem;
+  box-shadow: 0 16px 60px rgba(255, 182, 193, 0.25),
+              0 0 40px rgba(221, 160, 221, 0.1),
+              inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+.card-inner::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(
+    from 0deg,
+    transparent,
+    rgba(255, 182, 193, 0.08),
+    transparent,
+    rgba(177, 156, 217, 0.08),
+    transparent
+  );
+  animation: cardShimmer 8s linear infinite;
+}
+
+@keyframes cardShimmer {
+  to { transform: rotate(360deg); }
+}
+
+.card-content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.card-title {
+  font-family: 'Quicksand', sans-serif;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--pink-deep), var(--lavender-deep));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 1.2rem;
+}
+
+.card-message {
+  font-size: clamp(0.9rem, 2vw, 1.05rem);
+  line-height: 1.8;
+  color: var(--text-dark);
+  font-weight: 400;
+}
+
+.card-signature {
+  font-weight: 600;
+  color: var(--pink-deep);
+  margin-top: 0.5rem;
+}
+
+.card-decorations {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  font-size: 1.4rem;
+}
+
+.card-decorations span {
+  animation: decoFloat 2s ease-in-out infinite;
+}
+
+.card-decorations span:nth-child(2) { animation-delay: 0.2s; }
+.card-decorations span:nth-child(3) { animation-delay: 0.4s; }
+.card-decorations span:nth-child(4) { animation-delay: 0.6s; }
+.card-decorations span:nth-child(5) { animation-delay: 0.8s; }
+
+@keyframes decoFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+/* ============================================
+   Footer
+   ============================================ */
+.footer {
+  position: fixed;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9980;
+  font-size: 0.75rem;
+  color: var(--text-light);
+  font-weight: 300;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ============================================
+   Scrollbar
+   ============================================ */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 245, 238, 0.5);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, var(--pink), var(--lavender));
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(to bottom, var(--pink-deep), var(--lavender-deep));
+}
+
+/* ============================================
+   Selection
+   ============================================ */
+::selection {
+  background: var(--pink);
+  color: white;
+}
+
+/* ============================================
+   Responsive
+   ============================================ */
+@media (max-width: 768px) {
+  .music-toggle {
+    width: 42px;
+    height: 42px;
+    font-size: 1.1rem;
+    top: max(12px, env(safe-area-inset-top, 12px));
+    right: max(12px, env(safe-area-inset-right, 12px));
+  }
+
+  .controls-hint {
+    font-size: 0.8rem;
+    padding: 8px 16px;
+    bottom: 20px;
+  }
+
+  .goal-indicator {
+    font-size: 0.85rem;
+    padding: 6px 16px;
+    top: 12px;
+  }
+
+  .card-inner {
+    padding: 2rem 1.5rem;
+  }
+
+  .surprise-card.visible {
+    bottom: max(20px, env(safe-area-inset-bottom, 20px));
+  }
+
+  .footer {
+    bottom: max(10px, env(safe-area-inset-bottom, 10px));
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .card-inner {
+    padding: 1.5rem 1rem;
+    border-radius: 18px;
+  }
+}
+
+/* ============================================
+   Accessibility: Reduced Motion
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
