@@ -107,21 +107,72 @@ function playMeowSound() {
   } catch (e) { /* silent */ }
 }
 
-function playVictorySound() {
+function playBirthdaySong() {
   try {
     const ctx = getAudioCtx();
-    const notes = [523, 659, 784, 1047, 784, 1047];
-    notes.forEach((freq, i) => {
+    const t = ctx.currentTime;
+    // Note helper: freq, startOffset, duration
+    const melody = [
+      // Phrase 1: "Hap-py birth-day to you"
+      [261.63, 0, 0.28], [261.63, 0.28, 0.28], [293.66, 0.56, 0.28],
+      [261.63, 0.84, 0.28], [349.23, 1.12, 0.28], [329.63, 1.4, 0.56],
+      // Phrase 2: "Hap-py birth-day to you"
+      [261.63, 2.24, 0.28], [261.63, 2.52, 0.28], [293.66, 2.8, 0.28],
+      [261.63, 3.08, 0.28], [392.0, 3.36, 0.28], [349.23, 3.64, 0.56],
+      // Phrase 3: "Hap-py birth-day dear ca-a-at"
+      [261.63, 4.48, 0.28], [261.63, 4.76, 0.28], [523.25, 5.04, 0.28],
+      [440.0, 5.32, 0.28], [349.23, 5.6, 0.28], [329.63, 5.88, 0.28],
+      [293.66, 6.16, 0.56],
+      // Phrase 4: "Hap-py birth-day to you!"
+      [466.16, 7.0, 0.28], [466.16, 7.28, 0.28], [440.0, 7.56, 0.28],
+      [349.23, 7.84, 0.28], [392.0, 8.12, 0.28], [349.23, 8.4, 1.12],
+    ];
+    // Melody (warm tone)
+    melody.forEach(([freq, off, dur]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.1, t + off);
+      gain.gain.linearRampToValueAtTime(0.1, t + off + dur * 0.8);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + off + dur);
+      osc.start(t + off);
+      osc.stop(t + off + dur + 0.01);
+    });
+    // Harmony (fifth above, quieter)
+    melody.forEach(([freq, off, dur]) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.type = 'sine';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.12);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.35);
-      osc.start(ctx.currentTime + i * 0.12);
-      osc.stop(ctx.currentTime + i * 0.12 + 0.35);
+      osc.frequency.value = freq * 1.5;
+      gain.gain.setValueAtTime(0.045, t + off);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + off + dur);
+      osc.start(t + off);
+      osc.stop(t + off + dur + 0.01);
+    });
+    // Bass (octave below, on strong beats)
+    const bassNotes = [
+      [261.63, 0, 0.84], [349.23, 1.12, 0.84],
+      [261.63, 2.24, 0.84], [349.23, 3.36, 0.84],
+      [261.63, 4.48, 0.84], [349.23, 5.6, 0.56],
+      [466.16, 7.0, 0.84], [349.23, 8.12, 0.84],
+    ];
+    bassNotes.forEach(([freq, off, dur]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.value = freq / 2;
+      gain.gain.setValueAtTime(0.08, t + off);
+      gain.gain.linearRampToValueAtTime(0.06, t + off + dur * 0.7);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + off + dur);
+      osc.start(t + off);
+      osc.stop(t + off + dur + 0.01);
     });
   } catch (e) { /* silent */ }
 }
@@ -916,6 +967,8 @@ resizeConfettiCanvas();
 
 function spawnConfetti(count = 80) {
   for (let i = 0; i < count; i++) {
+    const shapeRand = Math.random();
+    const shape = shapeRand < 0.33 ? 'rect' : shapeRand < 0.66 ? 'circle' : 'star';
     confettiParticles.push({
       x: Math.random() * confettiCanvas.width,
       y: -20 - Math.random() * 200,
@@ -923,14 +976,14 @@ function spawnConfetti(count = 80) {
       h: Math.random() * 6 + 4,
       color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
       rotation: Math.random() * 360,
-      rotSpeed: (Math.random() - 0.5) * 10,
-      vx: (Math.random() - 0.5) * 3,
-      vy: Math.random() * 2.5 + 1.5,
+      rotSpeed: (Math.random() - 0.5) * 12,
+      vx: (Math.random() - 0.5) * 3.5,
+      vy: Math.random() * 3 + 1.5,
       gravity: 0.04 + Math.random() * 0.03,
       drag: 0.99,
       alpha: 1,
       fadeSpeed: 0.002 + Math.random() * 0.003,
-      shape: Math.random() > 0.5 ? 'rect' : 'circle',
+      shape,
     });
   }
 }
@@ -954,12 +1007,21 @@ function drawConfetti() {
     confettiCtx.rotate((p.rotation * Math.PI) / 180);
     confettiCtx.globalAlpha = p.alpha;
     confettiCtx.fillStyle = p.color;
-    if (p.shape === 'rect') {
-      confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-    } else {
+    if (p.shape === 'star') {
+      confettiCtx.beginPath();
+      const s = p.w / 2;
+      for (let j = 0; j < 5; j++) {
+        const a = (j * 4 * Math.PI) / 5 - Math.PI / 2;
+        confettiCtx[j === 0 ? 'moveTo' : 'lineTo'](Math.cos(a) * s, Math.sin(a) * s);
+      }
+      confettiCtx.closePath();
+      confettiCtx.fill();
+    } else if (p.shape === 'circle') {
       confettiCtx.beginPath();
       confettiCtx.arc(0, 0, p.w / 2, 0, Math.PI * 2);
       confettiCtx.fill();
+    } else {
+      confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
     }
     confettiCtx.restore();
   }
@@ -1020,7 +1082,8 @@ function triggerVictory() {
   state.victory = true;
   state.catTarget = null;
 
-  playVictorySound();
+  playBirthdaySong();
+  playMeowSound();
 
   // Confetti bursts
   spawnConfetti(150);
@@ -1087,6 +1150,7 @@ function animate() {
   updateCamera(delta);
   updateHearts(delta);
   updateCakeAnimation(delta);
+  updateBalloons(delta);
   updateStarField(delta);
   updatePathSparkles(delta);
 
@@ -1212,6 +1276,20 @@ function updateHearts(delta) {
 // --- Cake Animation ---
 function updateCakeAnimation(delta) {
   cakeGroup.rotation.y += delta * 0.08;
+}
+
+// --- Balloon Animation ---
+function updateBalloons(delta) {
+  balloons.forEach(b => {
+    const d = b.userData;
+    d.phase += delta * 1.5;
+    const float = Math.sin(d.phase) * 0.08;
+    // Bob the balloon body
+    b.position.y = float;
+    // Gentle sway
+    b.rotation.z = Math.sin(d.phase * 0.7) * 0.03;
+    b.rotation.x = Math.sin(d.phase * 0.5 + 1) * 0.02;
+  });
 }
 
 // --- Star Field Animation ---
